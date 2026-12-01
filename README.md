@@ -1,90 +1,33 @@
 # Smart Campus Room Availability
 
-Прототип проверки доступности аудиторий кампуса перед бронированием.
-Фронтенд-only приложение: пользователь выбирает аудиторию, указывает
-интервал времени и сразу видит, свободна ли комната — с наглядным
-расписанием дня и пояснением причины отказа.
+A prototype for checking campus room availability before booking. This is a frontend-only application where users select a room, specify a time interval, and immediately see whether the room is free—complete with a visual daily schedule and clear explanations for any rejections.
 
-**Это прототип.** Данные вымышленные и захардкожены, бронирование не
-создаётся, ничего не сохраняется.
+**This is a prototype.** All data is mock and hardcoded; no bookings are created, and nothing is persisted.
 
-## Возможности
+## Features
 
-- Выбор аудитории (сейчас: аудитория 101 и аудитория 102).
-- Визуальное расписание дня: шкала с существующими бронями, маркером
-  текущего времени (NOW) и запрашиваемым интервалом.
-- Проверка доступности с человекочитаемой причиной отказа
-  («пересекается с бронью X», «превышен лимит 120 минут» и т.д.).
-- Быстрые слоты (например, 15:00–16:00) для быстрой проверки.
-- Адаптивный интерфейс для десктопа и мобильных.
-- «Текущее время» берётся из часов устройства и обновляется раз в минуту.
+- Room selection (currently: Room 101 and Room 102).
+- Visual daily schedule: a timeline displaying existing bookings, a current time marker (NOW), and the requested interval.
+- Availability validation with human-readable rejection reasons (e.g., "overlaps with booking X", "exceeds the 120-minute limit").
+- Quick slots (e.g., 15:00–16:00) for rapid availability checks.
+- Responsive interface for both desktop and mobile devices.
+- "Current time" is read from the device clock and updates once per minute.
 
-## Проверяемые правила
+## Validation Rules
 
-1. Корректность интервала: `0 ≤ start < end ≤ 1440`, начало строго позже
-   текущего времени (отклоняются NaN, отрицательные, обратные,
-   нулевой длительности и «в прошлом» интервалы).
-2. Лимит длительности: не более 120 минут (ровно 120 — разрешено).
-3. Заблокированная аудитория отклоняется до остальных проверок.
-4. Пересечение с существующей бронью отклоняется; касание границами
-   (конец запроса = начало брони и наоборот) разрешено.
-5. Функция проверки не изменяет данные (чистая).
-6. Результат отображается в интерфейсе и является только проверкой —
-   бронь не создаётся.
+1. Interval validity: `0 ≤ start < end ≤ 1440`, with the start time strictly later than the current time (NaN, negative, reversed, zero-duration, and past intervals are rejected).
+2. Duration limit: maximum of 120 minutes (exactly 120 minutes is allowed).
+3. A blocked room is rejected before running any other checks.
+4. Overlaps with existing bookings are rejected; touching boundaries (requested end time = booking start time, and vice versa) are permitted.
+5. The validation function does not mutate data (pure function).
+6. The result is displayed in the UI as a check only—no booking is created.
 
-## Стек
+## Tech Stack
 
 - React 18 + TypeScript
 - Vite
 - Tailwind CSS
-- Vitest (тесты), ESLint
-- lucide-react (иконки)
+- Vitest (testing), ESLint
+- lucide-react (icons)
 
-## Структура
-
-```
-src/
-  App.tsx                    — точка входа приложения
-  components/
-    RoomChecker.tsx          — главный экран: выбор комнаты, форма, результат
-    Timeline.tsx             — визуальная шкала расписания дня
-  data/
-    roomData.ts              — фиктивные аудитории и брони
-  utils/
-    availability.ts          — чистая логика проверки (правила 1–5)
-    availability.test.ts     — модульные тесты
-docs/
-  REVIEW_CHECKLIST.md        — чек-лист ревью для фонового агента
-AGENTS.md                    — правила и критерии приёмки для агентов
-```
-
-## Запуск
-
-```bash
-npm install
-npm run dev
-```
-
-## Проверка и сборка
-
-```bash
-npm run test        # тесты (Vitest)
-npm run typecheck   # проверка типов
-npm run lint        # ESLint
-npm run build       # production-сборка
-```
-
-## Как добавить аудиторию
-
-Аудитории описаны в `src/data/roomData.ts` (тип `Room`). Время в бронях
-указывается в минутах от 00:00 (например, 540 = 09:00, 810 = 13:30).
-Поле `blocked` с `blockedReason` помечает аудиторию недоступной.
-
-## Ограничения проекта
-
-- Данные вымышленные и захардкожены; никаких реальных аудиторий,
-  пользователей или броней.
-- Нет бэкенда, авторизации, базы данных и сохранения броней.
-- Никаких секретов, внешних запросов и сторонних сервисов.
-- Не устанавливать новые зависимости (включая `@supabase/supabase-js`
-  из `package.json` — он не используется намеренно).
+## Project Structure
