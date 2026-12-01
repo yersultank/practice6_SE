@@ -323,3 +323,32 @@ describe('getMinutesOfDay', () => {
     expect(getMinutesOfDay(d)).toBe(570);
   });
 });
+
+// ── Issue #2: regression tests for the improved 121-minute message ──
+describe('Duration feedback message (Issue #1 / #2)', () => {
+    it('V01: 121 min → rejected, message names duration and 120-minute limit', () => {
+    const res = check(makeRoom(), 720, 841);
+    expect(res.available).toBe(false);
+    expect(res.reason).toContain('121');
+    expect(res.reason).toContain('120-minute limit');
+  });
+
+  it('V02: 150 min → message shows the actual requested duration', () => {
+    const res = check(makeRoom(), 720, 870);
+    expect(res.available).toBe(false);
+    expect(res.reason).toContain('150 minutes');
+    expect(res.reason).toContain('120-minute limit');
+  });
+
+  it('V03: exactly 120 min is still available (boundary unchanged)', () => {
+    const res = check(makeRoom(), 720, 840);
+    expect(res.available).toBe(true);
+  });
+
+  it('V04: bookings unchanged after a 121-minute rejection', () => {
+    const room = makeRoom();
+    const before = JSON.stringify(room.bookings);
+    check(room, 720, 841);
+    expect(JSON.stringify(room.bookings)).toBe(before);
+  });
+});
