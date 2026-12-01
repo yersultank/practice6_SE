@@ -33,9 +33,9 @@ function validateInterval(
 
 /** AC2: reject bookings longer than 120 minutes */
 function validateDuration(interval: Interval): string | null {
-  if (interval.end - interval.start > 120) {
-        const duration = interval.end - interval.start;
-        return `Booking duration is ${duration} minutes, which exceeds the 120-minute limit. Please choose a duration of 1 to 120 minutes (exactly 120 is allowed).`;
+  const duration = interval.end - interval.start;
+  if (duration > 120) {
+    return `Booking is ${duration} minutes, which exceeds the 120-minute limit.`;
   }
   return null;
 }
